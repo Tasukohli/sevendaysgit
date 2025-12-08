@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tasu – Random Quotes (Robust)</title>
+<style>
+  :root{
+    --bg:#f6f4ff; --card:#fff; --accent:#6b4cff; --accent-dark:#573ae3; --muted:#666;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    font-family:"Poppins",system-ui,Segoe UI,Roboto,Helvetica,Arial; background:var(--bg);
+  }
+  .wrap{
+    width:92%; max-width:640px; background:var(--card); border-radius:16px; padding:1.6rem;
+    box-shadow:0 10px 30px rgba(80,60,120,0.08); text-align:center;
+  }
+  h1{margin:0; color:var(--accent); font-size:1.5rem}
+  .meta{color:var(--muted); font-size:0.95rem; margin-top:6px}
+  .quoteCard{
+    margin-top:18px; padding:18px; border-radius:12px; background:#fbf9ff;
+    min-height:120px; display:flex; flex-direction:column; justify-content:center;
+    transition:all .35s ease;
+  }
+  #quoteText{ font-size:1.15rem; line-height:1.5; color:#222; opacity:1; }
+  #author{ margin-top:12px; color:var(--muted); font-style:italic; text-align:right }
+  .controls{ margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  button{
+    border:0; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600;
+    background:var(--accent); color:white; transition:transform .15s ease,background .15s;
+  }
+  button.secondary{ background:#ffd66a; color:#2b2b2b; }
+  button:active{ transform:translateY(2px); }
+  .small{ font-size:0.9rem; color:var(--muted) }
+  #loader{ width:36px; height:36px; border-radius:50%; border:4px solid #eee; border-top-color:var(--accent); animation:spin .9s linear infinite; display:inline-block; vertical-align:middle; }
+  @keyframes spin{ to{transform:rotate(360deg)} }
+  .status{ margin-top:12px; color:var(--muted); font-size:0.95rem }
+  .sourceTag{ margin-left:8px; font-weight:700; color:var(--accent-dark) }
+  @media (max-width:420px){
+    #quoteText{ font-size:1rem } button{ padding:10px 12px }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="Random Quotes App">
+    <h1>✨ Random Quotes</h1>
+    <div class="meta">Fresh, friendly, and reliable — click <strong>New Quote</strong> to refresh.</div>
+
+    <div class="quoteCard" id="quoteCard" aria-live="polite">
+      <div id="quoteText">Click <strong>New Quote</strong> to load a quote.</div>
+      <div id="author"></div>
+    </div>
+
+    <div class="controls">
+      <button id="newQuoteBtn">New Quote</button>
+      <button id="copyBtn" class="secondary">Copy</button>
+      <button id="speakBtn" class="secondary">Speak</button>
+    </div>
+
+    <div class="status" id="statusLine">
+      <span id="loader" style="display:none"></span>
+      <span id="statusText">Idle</span>
+      <span class="sourceTag" id="sourceTag" style="display:none"></span>
+    </div>
+  </div>
+
+<script>
+/*
+  Robust Random Quotes App
+  - Fetch with timeout and CORS mode
+  - Fallback local quotes if API fails or offline
+  - Loading indicator + status + source label
+  - Copy and speak features
+*/
+
+// DOM refs
+const quoteText = document.getElementById('quoteText');
+const authorBox = document.getElementById('author');
+const newBtn = document.getElementById('newQuoteBtn');
+const copyBtn = document.getElementById('copyBtn');
+const speakBtn = document.getElementById('speakBtn');
+const loader = document.getElementById('loader');
+const statusText = document.getElementById('statusText');
+const sourceTag = document.getElementById('sourceTag');
+
+// Built-in fallback quotes (used if fetch fails)
+const localQuotes = [
+  { content: "The best way out is always through.", author: "Robert Frost" },
+  { content: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt" },
+  { content: "What we think, we become.", author: "Buddha" },
+  { content: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+  { content: "You must be the change you wish to see in the world.", author: "Mahatma Gandhi" },
+];
+
+// Utility: fetch with timeout using AbortController
+async function fetchWithTimeout(url, options = {}, timeout = 8000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeout);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    clearTimeout(id);
+    return res;
+  } catch (err) {
+    clearTimeout(id);
+    throw err;
+  }
+}
+
+function showLoading(show = true, message = 'Loading...') {
+  loader.style.display = show ? 'inline-block' : 'none';
+  statusText.textContent = message;
+}
+
+// Display quote in UI
+function renderQuote(q, source = 'local') {
+  quoteText.style.opacity = '0.2';
+  setTimeout(() => {
+    quoteText.textContent = q.content || '—';
+    authorBox.textContent = q.author ? `— ${q.author}` : '';
+    quoteText.style.opacity = '1';
+    // show source tag
+    sourceTag.style.display = 'inline-block';
+    sourceTag.textContent = source === 'api' ? 'Live API' : 'Fallback';
+  }, 220);
+}
+
+// Choose random item from array
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// Primary fetch function (tries API, falls back to local)
+async function loadQuote() {
+  // quick offline check
+  if (!navigator.onLine) {
+    showLoading(false, 'Offline — using fallback quotes');
+    renderQuote(pickRandom(localQuotes), 'fallback');
+    return;
+  }
+
+  showLoading(true, 'Fetching quote...');
+  sourceTag.style.display = 'none';
+
+  // Try API endpoint (quotable)
+  try {
+    const res = await fetchWithTimeout('https://api.quotable.io/random', { mode: 'cors' }, 8000);
+    if (!res.ok) throw new Error('API response not OK');
+    const data = await res.json();
+
+    // Some APIs return different shapes — normalize
+    const q = { content: data.content || data.quote || 'No text', author: data.author || data.quoteAuthor || 'Unknown' };
+    renderQuote(q, 'api');
+    showLoading(false, 'Loaded from API');
+  } catch (err) {
+    // If fetch fails — fallback to local quotes & report error to console
+    console.warn('Quote fetch failed:', err);
+    renderQuote(pickRandom(localQuotes), 'fallback');
+    showLoading(false, 'Using fallback quotes');
+  }
+}
+
+// Copy to clipboard
+copyBtn.addEventListener('click', async () => {
+  const text = `${quoteText.textContent} ${authorBox.textContent}`.trim();
+  try {
+    await navigator.clipboard.writeText(text);
+    copyBtn.textContent = 'Copied!';
+    setTimeout(() => copyBtn.textContent = 'Copy', 1400);
+  } catch (e) {
+    // fallback: select + prompt
+    alert('Could not copy automatically — please select the text and copy manually.');
+  }
+});
+
+// Speak the quote using Web Speech if available
+speakBtn.addEventListener('click', () => {
+  const synth = window.speechSynthesis;
+  if (!synth) {
+    alert('Speech synthesis not available in your browser.');
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(`${quoteText.textContent} ${authorBox.textContent}`);
+  utter.rate = 0.95;
+  // optional: pick a voice matching language
+  const voices = synth.getVoices();
+  if (voices && voices.length) {
+    utter.voice = voices.find(v => v.lang?.startsWith('en')) || voices[0];
+  }
+  synth.cancel(); // stop any ongoing speech
+  synth.speak(utter);
+});
+
+// New Quote button
+newBtn.addEventListener('click', () => {
+  loadQuote();
+});
+
+// Load first quote on start
+loadQuote();
+
+// Optional: keyboard shortcut "N" to fetch new quote
+window.addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() === 'n') loadQuote();
+});
+</script>
+</body>
+</html>
