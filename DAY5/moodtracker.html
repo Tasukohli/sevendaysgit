@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta-name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Tracker - Tasu</title>
+
+<style>
+    body {
+        font-family: "Poppins", sans-serif;
+        background: #f4f1ff;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        padding-top: 40px;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 480px;
+        background: white;
+        padding: 2rem;
+        border-radius: 18px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+        text-align: center;
+        color: #6648e7;
+        margin-bottom: 0.5rem;
+    }
+
+    #selectedMoodText {
+        text-align: center;
+        font-size: 1.1rem;
+        color: #444;
+        height: 25px;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .mood-row {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 1.5rem;
+    }
+
+    .mood-btn {
+        font-size: 2.2rem;
+        cursor: pointer;
+        background: none;
+        border: none;
+        transition: 0.25s ease;
+    }
+
+    .mood-btn:hover {
+        transform: scale(1.25);
+    }
+
+    .mood-btn:active {
+        transform: scale(1.35);
+    }
+
+    #moodList {
+        margin-top: 1rem;
+    }
+
+    .mood-item {
+        background: #f8f6ff;
+        padding: 12px 14px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateX(-10px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .delete-btn {
+        background: #ff6b6b;
+        border: none;
+        color: white;
+        border-radius: 8px;
+        padding: 5px 10px;
+        cursor: pointer;
+        transition: 0.25s ease;
+    }
+
+    .delete-btn:hover {
+        background: #e64040;
+    }
+
+    .mood-name-popup {
+        position: absolute;
+        background: black;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transform: translate(-50%, -45px);
+        opacity: 0;
+        animation: popFade 1s ease;
+    }
+
+    @keyframes popFade {
+        0% { opacity: 0; transform: translate(-50%, -40px) scale(0.6); }
+        30% { opacity: 1; transform: translate(-50%, -50px) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -65px) scale(0.8); }
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>🌈 Mood Tracker</h1>
+
+    <div id="selectedMoodText"></div>
+
+    <p>Select your mood for today:</p>
+
+    <div class="mood-row">
+        <button class="mood-btn" data-mood="😊" data-label="Happy">😊</button>
+        <button class="mood-btn" data-mood="😢" data-label="Sad">😢</button>
+        <button class="mood-btn" data-mood="😡" data-label="Angry">😡</button>
+        <button class="mood-btn" data-mood="🤩" data-label="Excited">🤩</button>
+        <button class="mood-btn" data-mood="😴" data-label="Sleepy">😴</button>
+    </div>
+
+    <h3>Saved Moods:</h3>
+    <div id="moodList"></div>
+
+</div>
+
+<script>
+const moodButtons = document.querySelectorAll(".mood-btn");
+const moodList = document.getElementById("moodList");
+const selectedText = document.getElementById("selectedMoodText");
+
+let moods = JSON.parse(localStorage.getItem("moods")) || [];
+
+// Show mood list
+function displayMoods() {
+    moodList.innerHTML = "";
+    moods.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "mood-item";
+        div.innerHTML = `
+            <span>${item.mood} ${item.label} <small>(${item.date})</small></span>
+            <button class="delete-btn" onclick="deleteMood(${index})">Delete</button>
+        `;
+        moodList.appendChild(div);
+    });
+}
+
+// Delete
+function deleteMood(i) {
+    moods.splice(i, 1);
+    localStorage.setItem("moods", JSON.stringify(moods));
+    displayMoods();
+}
+
+// Create popup bubble above emoji
+function showPopup(btn, text) {
+    const popup = document.createElement("div");
+    popup.className = "mood-name-popup";
+    popup.textContent = text;
+    btn.appendChild(popup);
+
+    setTimeout(() => popup.remove(), 1000);
+}
+
+// Save mood
+moodButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+
+        const mood = btn.getAttribute("data-mood");
+        const label = btn.getAttribute("data-label");
+
+        selectedText.textContent = `You selected: ${label} ${mood}`;
+
+        showPopup(btn, label);
+
+        const today = new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+
+        moods.push({ mood, label, date: today });
+        localStorage.setItem("moods", JSON.stringify(moods));
+
+        displayMoods();
+    });
+});
+
+// Load existing
+displayMoods();
+</script>
+
+</body>
+</html>
