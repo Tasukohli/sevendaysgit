@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Compliment Generator</title>
+
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: #f3eeff;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            text-align: center;
+            padding: 2rem;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            animation: pop 0.4s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        h1 {
+            color: #6a5ad1;
+            margin-bottom: 0.5rem;
+        }
+
+        #emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        #complimentBox {
+            font-size: 1.4rem;
+            margin: 1rem 0;
+            min-height: 60px;
+            opacity: 0;
+            transition: 0.5s ease;
+            font-weight: 500;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            background: #8a7bed;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: 0.3s ease;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            background: #6d5bda;
+        }
+
+        .copy-btn {
+            margin-top: 0.6rem;
+            background: #4caf50;
+        }
+
+        .copy-btn:hover {
+            background: #3a8d3f;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>✨ Compliment Generator ✨</h1>
+
+        <div id="emoji">😊</div>
+
+        <div id="complimentBox">Click the button for a compliment!</div>
+
+        <button onclick="generateCompliment()">Give Me a Compliment</button>
+
+        <button class="copy-btn" onclick="copyCompliment()">Copy Compliment</button>
+    </div>
+
+    <script>
+        const compliments = [
+            "🌟 You are a shining star!",
+            "💡 Your ideas are always brilliant!",
+            "🔥 You have unstoppable energy!",
+            "😊 You make people smile effortlessly!",
+            "🌈 Your vibe is absolutely magical!",
+            "✨ You light up every room you walk into!",
+            "💪 You are stronger than you think!",
+            "💖 Your kindness makes the world better!",
+            "🎨 Your creativity is inspiring!",
+            "🚀 You are built for greatness!"
+        ];
+
+        const emojis = ["😊","😄","😁","🤩","🥰","😎","😇","💖","✨","🌟"];
+
+        function randomColor() {
+            const colors = ["#ffe6f2","#e8f5ff","#e9ffe8","#fff6db","#efe0ff"];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function generateCompliment() {
+            const box = document.getElementById("complimentBox");
+            const face = document.getElementById("emoji");
+
+            // Random compliment + emoji
+            const randomIndex = Math.floor(Math.random() * compliments.length);
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+
+            // Change emoji
+            face.textContent = randomEmoji;
+
+            // Fade animation
+            box.style.opacity = 0;
+            setTimeout(() => {
+                box.textContent = compliments[randomIndex];
+                box.style.opacity = 1;
+            }, 300);
+
+            // Random background for fun
+            document.body.style.background = randomColor();
+
+            // Fun click sound effect
+            const audio = new Audio("https://cdn.pixabay.com/audio/2022/03/15/audio_0c1ba2a05f.mp3");
+            audio.volume = 0.3;
+            audio.play();
+        }
+
+        function copyCompliment() {
+            const text = document.getElementById("complimentBox").textContent;
+
+            navigator.clipboard.writeText(text)
+                .then(() => alert("Compliment copied to clipboard! ⭐"))
+                .catch(err => console.log("Copy failed", err));
+        }
+    </script>
+
+</body>
+</html>
