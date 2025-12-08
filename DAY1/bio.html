@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tasu - Personal Bio Page india</title>
+    <meta name="description" content="Personal bio page for Tasu. Includes hobbies, achievements, and a contact form.">
+
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+        header, footer { background: #f2f2f2; padding: 1rem; text-align: center; }
+        main { padding: 1rem; max-width: 800px; margin: auto; }
+        img { width: 150px; border-radius: 50%; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        form { display: flex; flex-direction: column; gap: 0.5rem; }
+        label { font-weight: bold; }
+        input, textarea { padding: 8px; border: 1px solid #aaa; border-radius: 4px; }
+        button { padding: 10px; background: #00000073; color: white; border: none; cursor: pointer; }
+        button:hover { background: #55555568; }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1 id="Tasu" class="red"> Tasu's Personal Bio Page</h1>
+    </header>
+
+    <main>
+        <!-- Profile Section -->
+        <section>
+            <h2>Profile</h2>
+            <img src="img/{7D11DA68-FE20-459D-B00B-39AF46194D0B}.png" alt="Photo of Tasu">
+            <p>Hello! My name is <b>Tasu. Welcome to my personal bio page where you can get to know about my Hobbies, Achievements.</b></p>
+        </section>
+
+        <!-- Hobbies List -->
+        <section>
+            <h2>My Hobbies</h2>
+            <ul>
+                <li>Reading novels</li>
+                <li>Playing games</li>
+                <li>Nature photography</li>
+                <li>Learning new programming skills</li>
+            </ul>
+        </section>
+
+        <!-- Achievements Table -->
+        <section>
+            <h2>Achievements</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Year</th>
+                        <th>Achievement</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2022</td>
+                        <td>Completed Web Development Course</td>
+                        <td>Learned HTML, CSS, and JavaScript basics.</td>
+                    </tr>
+                    <tr>
+                        <td>2023</td>
+                        <td>Photography Contest Winner</td>
+                        <td>Won 1st place in a local photo competition.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Contact Form -->
+        <section>
+            <h2>Contact Me</h2>
+            <form action="#" method="post">
+                <label for="name">Your Name:</label>
+                <input type="text" id="name" name="name">
+
+                <label for="email">Email: <span style="color:red">*</span></label>
+                <input type="email" id="email" name="email" required>
+
+                <label for="message">Message:</label>
+                <textarea id="message" name="message" rows="4"></textarea>
+
+                <button type="submit">Send</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Tasu. All rights reserved.</p>
+    </footer>
+</body>
+</html>
