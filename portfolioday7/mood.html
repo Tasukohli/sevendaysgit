@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mood Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="bio.html">Bio</a>
+    <a href="compliment.html">Compliment App</a>
+    <a href="mood.html">Mood Tracker</a>
+    <a href="quotes.html">Quotes App</a>
+</nav>
+
+<div class="container">
+    <h2>How are you feeling today?</h2>
+
+    <select id="moodSelect">
+        <option>😊 Happy</option>
+        <option>😐 Neutral</option>
+        <option>😢 Sad</option>
+        <option>😡 Angry</option>
+        <option>🤩 Excited</option>
+    </select>
+
+    <button class="btn" onclick="saveMood()">Save Mood</button>
+
+    <h3 style="margin-top:25px;">Your Saved Moods:</h3>
+    <div id="moodList"></div>
+</div>
+
+<script src="apps/mood.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tasu – Random Quotes App</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: #f3f0ff;
+        font-family: "Poppins", sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 520px;
+        background: white;
+        padding: 2rem;
+        border-radius: 18px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        text-align: center;
+        animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+        color: #6648e7;
+        margin-bottom: 1rem;
+    }
+
+    #quoteBox {
+        background: #faf8ff;
+        padding: 1.5rem;
+        border-radius: 14px;
+        font-size: 1.2rem;
+        min-height: 80px;
+    }
+
+    #author {
+        margin-top: 12px;
+        color: #444;
+        font-style: italic;
+    }
+
+    button {
+        margin-top: 18px;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    #newQuoteBtn {
+        background: #6b4cff;
+        color: white;
+    }
+
+    #newQuoteBtn:hover {
+        background: #573ae3;
+    }
+
+    #loader {
+        display: none;
+        margin: 15px auto;
+        width: 35px;
+        height: 35px;
+        border: 4px solid #ddd;
+        border-top-color: #6b4cff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Inspirational Quotes ✨</h1>
+
+    <div id="loader"></div>
+
+    <div id="quoteBox">Click "New Quote" to start</div>
+    <div id="author"></div>
+
+    <button id="newQuoteBtn">New Quote</button>
+</div>
+
+<script>
+const quoteBox = document.getElementById("quoteBox");
+const authorBox = document.getElementById("author");
+const newQuoteBtn = document.getElementById("newQuoteBtn");
+const loader = document.getElementById("loader");
+
+// Working API: https://dummyjson.com/quotes/random
+async function fetchQuote() {
+    loader.style.display = "block";
+    quoteBox.textContent = "";
+    authorBox.textContent = "";
+
+    try {
+        let res = await fetch("https://dummyjson.com/quotes/random");
+        let data = await res.json();
+
+        quoteBox.textContent = `"${data.quote}"`;
+        authorBox.textContent = `— ${data.author}`;
+    } 
+    catch (error) {
+        quoteBox.textContent = "Error loading quote. Try again.";
+        authorBox.textContent = "";
+    }
+
+    loader.style.display = "none";
+}
+
+newQuoteBtn.addEventListener("click", fetchQuote);
+</script>
+
+</body>
+</html>
